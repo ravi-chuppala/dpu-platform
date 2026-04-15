@@ -1,6 +1,6 @@
 SHELL := /bin/bash
 GO ?= go
-CONTROLLER_GEN ?= $(GO) run sigs.k8s.io/controller-tools/cmd/controller-gen
+CONTROLLER_GEN ?= $(GO) tool controller-gen
 
 .PHONY: generate
 generate:

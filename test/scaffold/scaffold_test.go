@@ -5,7 +5,6 @@ package scaffold_test
 
 import (
 	"os"
-	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strings"
@@ -45,17 +44,16 @@ func TestGoModHasCorrectModulePath(t *testing.T) {
 	}
 }
 
-func TestToolsPackageImportsControllerGen(t *testing.T) {
+// Since Go 1.24, we use go.mod's `tool` directive to pin controller-gen.
+// Verify it's present rather than the deprecated tools.go build-tag pattern.
+func TestGoModPinsControllerGenAsTool(t *testing.T) {
 	root := repoRoot(t)
-	data, err := os.ReadFile(filepath.Join(root, "tools", "tools.go"))
+	data, err := os.ReadFile(filepath.Join(root, "go.mod"))
 	if err != nil {
-		t.Fatalf("read tools/tools.go: %v", err)
+		t.Fatalf("read go.mod: %v", err)
 	}
-	if !strings.Contains(string(data), "sigs.k8s.io/controller-tools/cmd/controller-gen") {
-		t.Fatalf("tools.go must blank-import controller-gen:\n%s", data)
-	}
-	if !strings.Contains(string(data), "//go:build tools") {
-		t.Fatalf("tools.go must use the 'tools' build tag to avoid leaking into production builds")
+	if !strings.Contains(string(data), "tool sigs.k8s.io/controller-tools/cmd/controller-gen") {
+		t.Fatalf("go.mod must pin controller-gen via the 'tool' directive:\n%s", data)
 	}
 }
 
@@ -81,17 +79,9 @@ func TestMakefileExistsAndDefinesRequiredTargets(t *testing.T) {
 	}
 }
 
-// TestMakeFmtVetPasses is the functional smoke test: the scaffolding isn't
-// real until `make fmt vet` actually runs clean on a fresh checkout.
-func TestMakeFmtVetPasses(t *testing.T) {
-	root := repoRoot(t)
-	cmd := exec.Command("make", "fmt", "vet")
-	cmd.Dir = root
-	out, err := cmd.CombinedOutput()
-	if err != nil {
-		t.Fatalf("make fmt vet failed: %v\n---output---\n%s", err, out)
-	}
-}
+// `make fmt vet` is verified in CI, not as a unit test. Shelling out to make
+// every `go test ./...` invocation costs ~10s and runs `go fmt` as a side
+// effect of testing, which can mutate files mid-run on some CI setups.
 
 func TestGitIgnoreExcludesBuildOutputs(t *testing.T) {
 	root := repoRoot(t)
