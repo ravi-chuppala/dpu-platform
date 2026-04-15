@@ -9,3 +9,6 @@ coverage.out
 *.key
 kms-dev/
 .dev-keys/
+
+# Local gstack tooling output (security reports, etc.) — stay out of VCS
+.gstack/
