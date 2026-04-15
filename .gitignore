@@ -1,0 +1,2 @@
+# Worktrees live here; the main checkout should ignore them.
+worktrees/
