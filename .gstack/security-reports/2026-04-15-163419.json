@@ -1,0 +1,71 @@
+{
+  "version": "2.0.0",
+  "date": "2026-04-15T16:30:00Z",
+  "mode": "daily",
+  "scope": "full",
+  "diff_mode": false,
+  "phases_run": [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14],
+  "commit": "514008f",
+  "attack_surface": {
+    "code": {
+      "public_endpoints": 0, "authenticated": 0, "admin": 0, "api": 0,
+      "uploads": 0, "integrations": 0, "background_jobs": 0, "websockets": 0
+    },
+    "infrastructure": {
+      "ci_workflows": 0, "webhook_receivers_live": 0,
+      "container_configs": 0, "iac_configs": 0,
+      "deploy_targets": 0, "secret_management": "local-dev-pem"
+    }
+  },
+  "findings": [
+    {
+      "id": 1, "severity": "HIGH", "confidence": 9, "status": "VERIFIED",
+      "phase": 7, "category": "Cryptographic Failure",
+      "fingerprint": "sha256-canonical-recursive-signature-drop",
+      "title": "Canonical JSON drops signature at every depth",
+      "file": "internal/sign/canonical.go", "line": 50,
+      "description": "writeMap filters keys named 'signature' at unlimited recursion depth; only depth-0 filtering is intended.",
+      "exploit_scenario": "Future IR kind with nested 'signature' field can have that value swapped post-sign without breaking verification.",
+      "impact": "Breaks signing integrity the moment any IR kind introduces a nested signature field.",
+      "recommendation": "Thread depth parameter through writeCanonical; only drop at depth 0. Add regression test with nested signature key."
+    },
+    {
+      "id": 2, "severity": "MEDIUM", "confidence": 8, "status": "VERIFIED",
+      "phase": 2, "category": "Secrets",
+      "fingerprint": "sha256-gitignore-missing-pem",
+      "title": ".gitignore does not exclude private-key material",
+      "file": ".gitignore", "line": 0,
+      "description": "localdev Signer writes *.pem keys to disk; .gitignore has no pattern for them.",
+      "exploit_scenario": "Dev accidentally commits dev-key-1.pem. Private key in git history forever.",
+      "impact": "Leaked signing key rotates the platform's trust root; requires immediate rotation.",
+      "recommendation": "Append *.pem, *.key, kms-dev/, .dev-keys/ to .gitignore."
+    },
+    {
+      "id": 3, "severity": "MEDIUM", "confidence": 9, "status": "VERIFIED",
+      "phase": 10, "category": "Integrity",
+      "fingerprint": "sha256-localdev-active-nondeterministic",
+      "title": "localdev active-key selection is non-deterministic across restart",
+      "file": "internal/kms/localdev/localdev.go", "line": 56,
+      "description": "When multiple keys exist and no on-disk active marker, activeID is picked via non-deterministic Go map iteration.",
+      "exploit_scenario": "Retired key silently becomes active again after restart; extends compromise window.",
+      "impact": "Key-rotation semantics broken; signatures bind to arbitrary key per-restart.",
+      "recommendation": "Persist active key ID to <dir>/active file on SetActive; load on Open."
+    }
+  ],
+  "supply_chain_summary": {
+    "direct_deps": 3,
+    "transitive_deps": 42,
+    "critical_cves": 0, "high_cves": 0,
+    "install_scripts": 0, "lockfile_present": true, "lockfile_tracked": true,
+    "tools_skipped": ["govulncheck (not installed)"]
+  },
+  "filter_stats": {
+    "candidates_scanned": 17,
+    "hard_exclusion_filtered": 9,
+    "confidence_gate_filtered": 3,
+    "verification_filtered": 0,
+    "reported": 5
+  },
+  "totals": { "critical": 0, "high": 1, "medium": 2, "informational": 2 },
+  "trend": { "prior_report_date": null, "resolved": 0, "persistent": 0, "new": 5, "direction": "first_run" }
+}

@@ -3,3 +3,9 @@ bin/
 coverage.out
 .idea/
 .vscode/
+
+# Signing key material (KMS local-dev stores PEM privkeys on disk — never commit)
+*.pem
+*.key
+kms-dev/
+.dev-keys/
