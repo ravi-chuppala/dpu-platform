@@ -1,2 +1,18 @@
+bin/
+*.test
+coverage.out
+.idea/
+.vscode/
+
+# Signing key material (KMS local-dev stores PEM privkeys on disk — never commit)
+*.pem
+*.key
+kms-dev/
+.dev-keys/
+
+# Local gstack tooling output (security reports, etc.) — stay out of VCS
+.gstack/
+admission-webhook
+
 # Worktrees live here; the main checkout should ignore them.
 worktrees/
