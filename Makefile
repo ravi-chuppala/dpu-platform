@@ -25,3 +25,10 @@ vet:
 .PHONY: build
 build:
 	$(GO) build -o bin/admission-webhook ./cmd/admission-webhook
+
+.PHONY: all
+all: generate manifests fmt vet test
+
+.PHONY: ci
+ci: all
+	@echo "CI checks passed."

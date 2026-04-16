@@ -12,3 +12,4 @@ kms-dev/
 
 # Local gstack tooling output (security reports, etc.) — stay out of VCS
 .gstack/
+admission-webhook
