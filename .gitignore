@@ -16,3 +16,4 @@ admission-webhook
 
 # Worktrees live here; the main checkout should ignore them.
 worktrees/
+.github/workflows/ci.yml
