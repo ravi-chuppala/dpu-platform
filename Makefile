@@ -32,3 +32,7 @@ all: generate manifests fmt vet test
 .PHONY: ci
 ci: all
 	@echo "CI checks passed."
+
+.PHONY: e2e
+e2e:
+	$(GO) test -tags=e2e ./test/e2e/... -v -timeout=5m

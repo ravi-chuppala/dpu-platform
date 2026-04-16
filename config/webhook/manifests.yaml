@@ -1,0 +1,70 @@
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: ValidatingWebhookConfiguration
+metadata:
+  name: ir-validating
+webhooks:
+  - name: vnic.ir.dpu.platform
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Fail
+    clientConfig:
+      service:
+        namespace: dpu-platform
+        name: admission-webhook
+        path: /validate-ir-vnic
+    rules:
+      - apiGroups: ["ir.dpu.platform"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["vnics"]
+  - name: networkintent.tenant.dpu.platform
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Fail
+    clientConfig:
+      service:
+        namespace: dpu-platform
+        name: admission-webhook
+        path: /validate-tenant-networkintent
+    rules:
+      - apiGroups: ["tenant.dpu.platform"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["networkintents"]
+  - name: dpucapability.ir.dpu.platform
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Fail
+    clientConfig:
+      service:
+        namespace: dpu-platform
+        name: admission-webhook
+        path: /validate-ir-dpucapability
+    rules:
+      - apiGroups: ["ir.dpu.platform"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources: ["dpucapabilities"]
+---
+apiVersion: admissionregistration.k8s.io/v1
+kind: MutatingWebhookConfiguration
+metadata:
+  name: ir-signing
+webhooks:
+  - name: sign.ir.dpu.platform
+    admissionReviewVersions: ["v1"]
+    sideEffects: None
+    failurePolicy: Fail
+    clientConfig:
+      service:
+        namespace: dpu-platform
+        name: admission-webhook
+        path: /mutate-ir-sign
+    rules:
+      - apiGroups: ["ir.dpu.platform"]
+        apiVersions: ["v1"]
+        operations: ["CREATE", "UPDATE"]
+        resources:
+          ["vnics","l2domains","l3routers","routetables","encapsulations",
+           "firewallpolicies","firewallbindings","ipsectunnels","macseclinks"]
